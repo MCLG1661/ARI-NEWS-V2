@@ -4,6 +4,10 @@
 
 ![ARI NEWS V2](assets/ari-news-v2-webpage-result.png)
 
+## English overview
+
+A multi-agent workflow for finding, curating, and contextualizing news. It organizes market research into an executive briefing and keeps the original sources traceable.
+
 ## 🎯 Sobre o Projeto
 
 O **ARI NEWS V2** é um agente de Inteligência Estratégica de Notícias desenvolvido para transformar pesquisas de mercado em uma experiência executiva estruturada.
