@@ -195,7 +195,7 @@ Data: 23/09/2026
 
 O segundo cenário foi utilizado para verificar se o pipeline permanecia funcional quando submetido a um contexto diferente daquele utilizado durante o desenvolvimento.
 
-Foram validados:
+Nos testes históricos descritos acima, foram validados:
 
 - entrada dinâmica dos parâmetros;
 - recuperação de notícias;
@@ -206,6 +206,8 @@ Foram validados:
 - fontes;
 - URLs;
 - botões de acesso às notícias originais.
+
+As capturas registram a configuração de etapas do fluxo e exemplos da página gerada. O repositório reúne essas imagens e a documentação, sem um workflow importável ou registros de execução por cenário que permitam conferir cada URL da busca até a página final. Para repetir os testes ponta a ponta, é necessário acesso ao ambiente original ou reconstruir o fluxo com os componentes descritos na documentação.
 
 ---
 
@@ -289,6 +291,6 @@ Marketing | Data Analytics | Inteligência Artificial | Gestão | Estratégia
 
 ## 📌 Status
 
-**Versão V2 — núcleo funcional validado.**
+**Versão V2 — workflow documentado, com testes históricos relatados.**
 
-Workflow, pesquisa web, curadoria, estruturação, geração da webpage e rastreabilidade das fontes testados de ponta a ponta.
+O escopo dos testes e as evidências disponíveis estão na seção [Validação](#-validação).
