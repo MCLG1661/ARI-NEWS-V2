@@ -4,7 +4,7 @@
 
 ![ARI NEWS V2](assets/ari-news-v2-webpage-result.png)
 
-## English overview
+## English Overview
 
 A multi-agent workflow for finding, curating, and contextualizing news. It organizes market research into an executive briefing and keeps the original sources traceable.
 
