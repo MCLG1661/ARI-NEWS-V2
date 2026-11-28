@@ -136,3 +136,4 @@ Curadoria
 Estruturação
     ↓
 Apresentação
+```
