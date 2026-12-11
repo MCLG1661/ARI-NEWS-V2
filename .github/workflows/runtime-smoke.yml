@@ -1,0 +1,21 @@
+name: Runtime smoke
+on: [push, pull_request]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: |
+          python -m py_compile app.py ari_engine.py
+          python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+          from ari_engine import parse_json
+          assert parse_json('[]') == []
+          app = AppTest.from_file('app.py').run(timeout=30)
+          assert not app.exception
+          assert any('Configurar briefing' in x.value for x in app.subheader)
+          PY
