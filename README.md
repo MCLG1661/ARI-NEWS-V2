@@ -4,6 +4,10 @@
 
 ![ARI NEWS V2](assets/ari-news-v2-webpage-result.png)
 
+## Workspace de apresentação
+
+Visualizador independente de briefings JSON, com filtros, fontes originais e feedback por e-mail. Não executa o workflow multiagente. Consulte o [contrato de importação](docs/briefing-format.md). Para execução local: `python -m http.server 8000`.
+
 ## English Overview
 
 A multi-agent workflow for finding, curating, and contextualizing news. It organizes market research into an executive briefing and keeps the original sources traceable.
