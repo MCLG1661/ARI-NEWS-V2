@@ -3,6 +3,7 @@ from datetime import date
 from urllib.parse import quote
 import streamlit as st
 from ari_engine import run, editorial_image
+from google.genai.errors import APIError
 
 st.set_page_config(page_title="ARI NEWS V2",layout="wide")
 lang=st.sidebar.radio("Idioma / Language",["PT","EN"],horizontal=True,key="language")
@@ -60,8 +61,23 @@ if submit:
         try:
             with st.spinner(tr("Pesquisando e selecionando notícias...","Researching and selecting news...")):
                 st.session_state.briefing=run(key,model,sector,region,str(reference),lang)
-        except Exception:
-            st.error(tr("Não foi possível concluir a pesquisa. Verifique modelo, credenciais, quota e disponibilidade da API.","Research failed. Check model, credentials, quota and API availability."))
+        except APIError as exc:
+            code=getattr(exc,"code",None)
+            messages={
+                400: tr("Solicitação rejeitada pela API (400).","API rejected the request (400)."),
+                401: tr("Autenticação recusada (401).","Authentication rejected (401)."),
+                403: tr("Permissão recusada (403).","Permission denied (403)."),
+                404: tr("Modelo ou recurso indisponível (404).","Model or resource unavailable (404)."),
+                429: tr("Limite de uso atingido (429).","Usage limit reached (429)."),
+                503: tr("Serviço temporariamente indisponível (503).","Service temporarily unavailable (503).")
+            }
+            st.error(messages.get(code,tr("Falha na API Gemini.","Gemini API failure.")))
+            st.caption(f"Gemini HTTP: {code if isinstance(code,int) else 'unknown'}")
+        except json.JSONDecodeError:
+            st.error(tr("A resposta do Gemini não contém JSON válido.","Gemini response does not contain valid JSON."))
+        except Exception as exc:
+            st.error(tr("Falha interna no processamento.","Internal processing failure."))
+            st.caption(type(exc).__name__)
 if "briefing" in st.session_state:
     data=st.session_state.briefing
     st.subheader(tr("Visão executiva","Executive overview"))
