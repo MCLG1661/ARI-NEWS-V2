@@ -12,9 +12,9 @@ def tr(pt,en):
 
 def localize(html):
     if lang=="EN":
-        for pt,en in [["Da informação à decisão.","From information to decisions."],["Pesquisa fundamentada e curadoria estratégica.","Grounded research and strategic curation."],["CONTEXTO","CONTEXT"],["Configurar briefing","Configure briefing"],["Setor, região e data","Sector, region and date"],["PESQUISA","RESEARCH"],["Inteligência de mercado","Market intelligence"],["Até oito candidatas","Up to eight candidates"],["CURADORIA","CURATION"],["Relevância estratégica","Strategic relevance"],["Até três notícias","Up to three stories"],["ENTREGA","DELIVERY"],["Briefing executivo","Executive briefing"],["Fontes e impactos","Sources and impacts"],["GUIA DE PESQUISA","RESEARCH GUIDE"],["Defina seu contexto","Define your context"],["Escolha um setor específico e uma região. A data orienta a seleção temporal das notícias.","Choose a specific sector and region. The date guides news selection."],["Configure sua chave Gemini no painel lateral. As referências vêm do RSS do Google News. A análise utiliza manchetes, não o texto integral.","Configure your Gemini key in the sidebar. References come from Google News RSS. Analysis uses headlines, not full articles."],["Ajude-nos a evoluir o ARI NEWS","Help us improve ARI NEWS"],["Encontrou algum problema ou tem uma sugestão?","Found an issue or have a suggestion?"]]:
+        for pt,en in [["Da informação à decisão.","From information to decisions."],["Pesquisa fundamentada e curadoria estratégica.","Grounded research and strategic curation."],["GUIA DE PESQUISA","RESEARCH GUIDE"],["CONTEXTO","CONTEXT"],["Configurar briefing","Configure briefing"],["Setor, região e data","Sector, region and date"],["PESQUISA","RESEARCH"],["Inteligência de mercado","Market intelligence"],["Até oito candidatas","Up to eight candidates"],["CURADORIA","CURATION"],["Relevância estratégica","Strategic relevance"],["Até três notícias","Up to three stories"],["ENTREGA","DELIVERY"],["Briefing executivo","Executive briefing"],["Fontes e impactos","Sources and impacts"],["Defina seu contexto","Define your context"],["Escolha um setor específico e uma região. A data orienta a seleção temporal das notícias.","Choose a specific sector and region. The date guides news selection."],["Configure sua chave Gemini no painel lateral. As referências vêm do RSS do Google News. A análise utiliza manchetes, não o texto integral.","Configure your Gemini key in the sidebar. References come from Google News RSS. Analysis uses headlines, not full articles."],["Ajude-nos a evoluir o ARI NEWS","Help us improve ARI NEWS"],["Encontrou algum problema ou tem uma sugestão?","Found an issue or have a suggestion?"]]:
             html=html.replace(pt,en)
-    return html
+    return html.replace("https://primeperformancedigital.com.br/", "https://primeperformancedigital.com.br/en/") if lang == "EN" else html
 
 st.markdown(localize("""<style>
 .block-container{max-width:1200px;padding-top:2rem}.ari-hero{background:linear-gradient(120deg,#14213d,#176b83);color:white;padding:clamp(20px,4vw,42px);border-radius:22px}.ari-hero h1{color:white}.ari-hero a{color:#bae6fd}.ari-hero p{color:#e2e8f0} [data-testid="stMetric"]{background:#eff6ff;padding:16px;border-radius:12px;color:#14213d} @media(max-width:640px){.block-container{padding:1rem}}
@@ -39,13 +39,13 @@ st.markdown(localize("""<style>
 st.markdown(localize("""<div class="ari-steps"><div class="ari-step"><b>01 / CONTEXTO</b><strong>Configurar briefing</strong><span>Setor, região e data</span></div><div class="ari-step"><b>02 / PESQUISA</b><strong>Inteligência de mercado</strong><span>Até oito candidatas</span></div><div class="ari-step"><b>03 / CURADORIA</b><strong>Relevância estratégica</strong><span>Até três notícias</span></div><div class="ari-step"><b>04 / ENTREGA</b><strong>Briefing executivo</strong><span>Fontes e impactos</span></div></div>"""),unsafe_allow_html=True)
 st.sidebar.title("ARI NEWS V2")
 st.sidebar.caption("Strategic News Intelligence")
-st.sidebar.markdown("[Prime Performance Digital](https://primeperformancedigital.com.br/)")
+st.sidebar.markdown(localize("[Prime Performance Digital](https://primeperformancedigital.com.br/)"))
 key=st.sidebar.text_input(tr("Chave Gemini pessoal","Personal Gemini key"),type="password",help=tr("Utilizada nesta sessão. Não compartilhe sua chave.","Used in this session. Do not share your key."))
 model="auto"
 st.sidebar.caption(tr("Modelo Flash selecionado automaticamente pela API.","Flash model selected automatically through the API."))
 left,right=st.columns([2,1])
 with right:
-    st.markdown(localize("""<div class="ari-guide"><b>GUIA DE PESQUISA</b><h3>Defina seu contexto</h3><p>Escolha um setor específico e uma região. A data orienta a seleção temporal das notícias.</p><p>Configure sua chave Gemini no painel lateral. As referências são recuperadas da pesquisa, não inventadas pelo curador.</p></div>"""),unsafe_allow_html=True)
+    st.markdown(localize("""<div class="ari-guide"><b>GUIA DE PESQUISA</b><h3>Defina seu contexto</h3><p>Escolha um setor específico e uma região. A data orienta a seleção temporal das notícias.</p><p>Configure sua chave Gemini no painel lateral. As referências vêm do RSS do Google News. A análise utiliza manchetes, não o texto integral.</p></div>"""),unsafe_allow_html=True)
 with left, st.form("research"):
     st.subheader(tr("Configurar briefing","Configure briefing"))
     a,b=st.columns(2)
@@ -57,7 +57,7 @@ if submit:
     st.session_state.pop("briefing",None)
     st.session_state.pop("editorial",None)
     if not all(x.strip() for x in (key,model,sector,region)):
-        st.warning(tr("Preencha os campos e configure sua chave e modelo.","Complete the fields and configure your key and model."))
+        st.warning(tr("Preencha os campos e informe sua chave Gemini.","Complete the fields and enter your Gemini key."))
     else:
         try:
             with st.spinner(tr("Pesquisando e selecionando notícias...","Researching and selecting news...")):
@@ -73,7 +73,7 @@ if submit:
                 503: tr("Serviço temporariamente indisponível (503).","Service temporarily unavailable (503).")
             }
             st.error(messages.get(code,tr("Falha na API Gemini.","Gemini API failure.")))
-            st.caption(f"Gemini HTTP: {code if isinstance(code,int) else 'unknown'}")
+            st.caption(f"Gemini HTTP: {code if isinstance(code,int) else tr('desconhecido','unknown')}")
         except json.JSONDecodeError:
             st.error(tr("A resposta do Gemini não contém JSON válido.","Gemini response does not contain valid JSON."))
         except Exception as exc:
