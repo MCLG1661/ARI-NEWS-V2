@@ -1,0 +1,59 @@
+import json
+from datetime import date
+from urllib.parse import quote
+import streamlit as st
+from ari_engine import run
+
+st.set_page_config(page_title="ARI NEWS V2",layout="wide")
+st.markdown("""<style>
+.block-container{max-width:1200px;padding-top:2rem}.ari-hero{background:linear-gradient(120deg,#14213d,#176b83);color:white;padding:clamp(20px,4vw,42px);border-radius:22px}.ari-hero h1{color:white}.ari-hero a{color:#bae6fd}.ari-hero p{color:#e2e8f0} [data-testid="stMetric"]{background:#eff6ff;padding:16px;border-radius:12px;color:#14213d} @media(max-width:640px){.block-container{padding:1rem}}
+</style><div class="ari-hero"><small>PRIME / MARKET INTELLIGENCE</small><h1>Da informação à decisão.</h1><p>Pesquisa fundamentada e curadoria estratégica.</p><a href="https://primeperformancedigital.com.br/">Prime Performance Digital</a></div>""",unsafe_allow_html=True)
+st.sidebar.title("ARI NEWS V2")
+st.sidebar.caption("Strategic News Intelligence")
+st.sidebar.markdown("[Prime Performance Digital](https://primeperformancedigital.com.br/)")
+key=st.sidebar.text_input("Chave Gemini pessoal",type="password",help="Utilizada nesta sessão. Não compartilhe sua chave.")
+model=st.sidebar.text_input("Modelo Gemini habilitado para Google Search",value="")
+with st.form("research"):
+    st.subheader("Configurar briefing")
+    a,b,c=st.columns(3)
+    sector=a.text_input("Setor")
+    region=b.text_input("Região")
+    reference=c.date_input("Data de referência",date.today())
+    submit=st.form_submit_button("Pesquisar e gerar briefing",type="primary")
+if submit:
+    st.session_state.pop("briefing",None)
+    if not all(x.strip() for x in (key,model,sector,region)):
+        st.warning("Preencha os campos e configure sua chave e modelo.")
+    else:
+        try:
+            with st.spinner("Pesquisando e selecionando notícias..."):
+                st.session_state.briefing=run(key,model,sector,region,str(reference))
+        except Exception:
+            st.error("Não foi possível concluir a pesquisa. Verifique modelo, credenciais, quota e disponibilidade da API.")
+if "briefing" in st.session_state:
+    data=st.session_state.briefing
+    st.subheader("Visão executiva")
+    st.caption(data["summary"])
+    if not data["news"]:
+        st.info("Nenhuma candidata satisfez os critérios de seleção e rastreabilidade.")
+    for item in data["news"]:
+        with st.container(border=True):
+            st.subheader(item["title"])
+            st.caption(item["source"]+" · "+item["date"])
+            st.write(item["summary"])
+            st.markdown("**Por que importa**")
+            st.write(item["why"])
+            st.markdown("**Impacto potencial**")
+            st.write(item["impact"])
+            st.link_button("Abrir referência da pesquisa",item["url"])
+    st.download_button("Exportar briefing JSON",json.dumps(data,ensure_ascii=False,indent=2),"briefing.json","application/json")
+with st.container(border=True):
+    st.subheader("Ajude-nos a evoluir o ARI NEWS")
+    with st.expander("Enviar feedback"):
+        category=st.selectbox("Categoria",["Erro funcional","Navegação","Responsividade","Sugestão"])
+        description=st.text_area("Descrição",max_chars=1500)
+        consent=st.checkbox("Autorizo o uso do relato para suporte e melhoria.")
+        if description.strip() and consent:
+            st.link_button("Abrir e-mail para enviar","mailto:contato@primeperformancedigital.com.br?subject="+quote("[ARI NEWS] Feedback")+"&body="+quote(category+"\n"+description))
+        st.caption("Não inclua credenciais. O envio é concluído no aplicativo de e-mail.")
+st.caption("ARI NEWS V2 · Prime Performance Digital")
