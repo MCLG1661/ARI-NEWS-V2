@@ -2,7 +2,7 @@ import json
 from datetime import date
 from urllib.parse import quote
 import streamlit as st
-from ari_engine import run
+from ari_engine import run, editorial_image
 
 st.set_page_config(page_title="ARI NEWS V2",layout="wide")
 st.markdown("""<style>
@@ -12,7 +12,7 @@ st.sidebar.title("ARI NEWS V2")
 st.sidebar.caption("Strategic News Intelligence")
 st.sidebar.markdown("[Prime Performance Digital](https://primeperformancedigital.com.br/)")
 key=st.sidebar.text_input("Chave Gemini pessoal",type="password",help="Utilizada nesta sessão. Não compartilhe sua chave.")
-model=st.sidebar.text_input("Modelo Gemini habilitado para Google Search",value="")
+model=st.sidebar.text_input("Modelo Gemini habilitado para Google Search",value="gemini-2.5-flash-lite")
 with st.form("research"):
     st.subheader("Configurar briefing")
     a,b,c=st.columns(3)
@@ -22,6 +22,7 @@ with st.form("research"):
     submit=st.form_submit_button("Pesquisar e gerar briefing",type="primary")
 if submit:
     st.session_state.pop("briefing",None)
+    st.session_state.pop("editorial",None)
     if not all(x.strip() for x in (key,model,sector,region)):
         st.warning("Preencha os campos e configure sua chave e modelo.")
     else:
@@ -46,6 +47,18 @@ if "briefing" in st.session_state:
             st.markdown("**Impacto potencial**")
             st.write(item["impact"])
             st.link_button("Abrir referência da pesquisa",item["url"])
+    if data["news"]:
+        with st.expander("Imagem editorial opcional"):
+            st.caption("Ilustração gerada por IA, não fotografia documental. A API de imagem pode gerar cobrança.")
+            image_model=st.text_input("Modelo de imagem",value="gemini-3.1-flash-image")
+            authorized=st.checkbox("Autorizo a eventual cobrança desta geração na minha conta Gemini.")
+            if st.button("Gerar imagem editorial",disabled=not authorized):
+                try:
+                    st.session_state.editorial=editorial_image(key,image_model,data)
+                except Exception:
+                    st.error("Geração indisponível. Verifique modelo, chave e faturamento.")
+            if "editorial" in st.session_state:
+                st.image(st.session_state.editorial,caption="Ilustração editorial gerada por IA")
     st.download_button("Exportar briefing JSON",json.dumps(data,ensure_ascii=False,indent=2),"briefing.json","application/json")
 with st.container(border=True):
     st.subheader("Ajude-nos a evoluir o ARI NEWS")
