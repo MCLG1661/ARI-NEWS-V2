@@ -64,3 +64,12 @@ def run(api_key, model, sector, region, date):
     rows=retrieve(client,model,sector,region,date)
     news=curate(client,model,sector,region,date,rows)
     return dict(sector=sector,region=region,date=date,summary=f"{len(news)} notícia(s) selecionada(s) entre {len(rows)} candidatas com URL presente nos metadados de pesquisa.",news=news)
+
+
+def editorial_image(api_key, model, briefing):
+    client=genai.Client(api_key=api_key)
+    response=client.models.generate_content(model=model,contents="Crie uma ilustração editorial abstrata, sem texto, sem retratar acontecimentos como fotografia documental, sobre o setor e região: "+json.dumps({k:briefing[k] for k in ("sector","region")},ensure_ascii=False),config=types.GenerateContentConfig(response_modalities=["TEXT","IMAGE"]))
+    for part in response.parts or []:
+        if part.inline_data and part.inline_data.mime_type.startswith("image/"):
+            return part.inline_data.data
+    raise ValueError("Nenhuma imagem retornada.")
