@@ -1,0 +1,36 @@
+name: Workspace smoke
+on: [push, pull_request]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          node --check workspace.js
+          python3 -m http.server 8000 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch();
+            const p=await b.newPage({viewport:{width:1440,height:900}});
+            await p.goto('http://localhost:8000');
+            const item={title:'Synthetic test',source:'Fixture',date:'2026-01-01',summary:'Test only',relevance:'Test only',url:'https://example.org/test?x=1'};
+            await p.locator('#payload').fill(JSON.stringify({sector:'Test',region:'Test',date:'2026-01-01',summary:'Synthetic fixture',news:[item,{...item,url:'javascript:alert(1)'}]}));
+            await p.locator('#load').click();
+            if(await p.locator('#cards article').count()!==1)throw Error('Import validation');
+            if(await p.locator('#cards a').getAttribute('href')!==item.url)throw Error('URL changed');
+            await p.locator('#search').fill('absent');
+            if(await p.locator('#cards article').count()!==0)throw Error('Filter');
+            await p.locator('#search').fill('');
+            for(const width of [1440,390]){
+              await p.setViewportSize({width,height:844});
+              if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error('Overflow '+width);
+            }
+            await b.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
