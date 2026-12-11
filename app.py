@@ -12,7 +12,7 @@ def tr(pt,en):
 
 def localize(html):
     if lang=="EN":
-        for pt,en in [["Da informação à decisão.","From information to decisions."],["Pesquisa fundamentada e curadoria estratégica.","Grounded research and strategic curation."],["CONTEXTO","CONTEXT"],["Configurar briefing","Configure briefing"],["Setor, região e data","Sector, region and date"],["PESQUISA","RESEARCH"],["Inteligência de mercado","Market intelligence"],["Até oito candidatas","Up to eight candidates"],["CURADORIA","CURATION"],["Relevância estratégica","Strategic relevance"],["Até três notícias","Up to three stories"],["ENTREGA","DELIVERY"],["Briefing executivo","Executive briefing"],["Fontes e impactos","Sources and impacts"],["GUIA DE PESQUISA","RESEARCH GUIDE"],["Defina seu contexto","Define your context"],["Escolha um setor específico e uma região. A data orienta a seleção temporal das notícias.","Choose a specific sector and region. The date guides news selection."],["Configure sua chave Gemini no painel lateral. As referências são recuperadas da pesquisa, não inventadas pelo curador.","Configure your Gemini key in the sidebar. References come from research, not from the curator."],["Ajude-nos a evoluir o ARI NEWS","Help us improve ARI NEWS"],["Encontrou algum problema ou tem uma sugestão?","Found an issue or have a suggestion?"]]:
+        for pt,en in [["Da informação à decisão.","From information to decisions."],["Pesquisa fundamentada e curadoria estratégica.","Grounded research and strategic curation."],["CONTEXTO","CONTEXT"],["Configurar briefing","Configure briefing"],["Setor, região e data","Sector, region and date"],["PESQUISA","RESEARCH"],["Inteligência de mercado","Market intelligence"],["Até oito candidatas","Up to eight candidates"],["CURADORIA","CURATION"],["Relevância estratégica","Strategic relevance"],["Até três notícias","Up to three stories"],["ENTREGA","DELIVERY"],["Briefing executivo","Executive briefing"],["Fontes e impactos","Sources and impacts"],["GUIA DE PESQUISA","RESEARCH GUIDE"],["Defina seu contexto","Define your context"],["Escolha um setor específico e uma região. A data orienta a seleção temporal das notícias.","Choose a specific sector and region. The date guides news selection."],["Configure sua chave Gemini no painel lateral. As referências vêm do RSS do Google News. A análise utiliza manchetes, não o texto integral.","Configure your Gemini key in the sidebar. References come from Google News RSS. Analysis uses headlines, not full articles."],["Ajude-nos a evoluir o ARI NEWS","Help us improve ARI NEWS"],["Encontrou algum problema ou tem uma sugestão?","Found an issue or have a suggestion?"]]:
             html=html.replace(pt,en)
     return html
 
@@ -41,7 +41,8 @@ st.sidebar.title("ARI NEWS V2")
 st.sidebar.caption("Strategic News Intelligence")
 st.sidebar.markdown("[Prime Performance Digital](https://primeperformancedigital.com.br/)")
 key=st.sidebar.text_input(tr("Chave Gemini pessoal","Personal Gemini key"),type="password",help=tr("Utilizada nesta sessão. Não compartilhe sua chave.","Used in this session. Do not share your key."))
-model=st.sidebar.text_input(tr("Modelo Gemini habilitado para Google Search","Gemini model with Google Search"),value="gemini-2.5-flash-lite")
+model="auto"
+st.sidebar.caption(tr("Modelo Flash selecionado automaticamente pela API.","Flash model selected automatically through the API."))
 left,right=st.columns([2,1])
 with right:
     st.markdown(localize("""<div class="ari-guide"><b>GUIA DE PESQUISA</b><h3>Defina seu contexto</h3><p>Escolha um setor específico e uma região. A data orienta a seleção temporal das notícias.</p><p>Configure sua chave Gemini no painel lateral. As referências são recuperadas da pesquisa, não inventadas pelo curador.</p></div>"""),unsafe_allow_html=True)
@@ -95,7 +96,7 @@ if "briefing" in st.session_state:
             st.write(item["why"])
             st.markdown(tr("**Impacto potencial**","**Potential impact**"))
             st.write(item["impact"])
-            st.link_button(tr("Abrir referência da pesquisa","Open research reference"),item["url"])
+            st.link_button(tr("Abrir notícia no Google News","Open story in Google News"),item["url"])
     if data["news"]:
         with st.expander(tr("Imagem editorial opcional","Optional editorial image")):
             st.caption(tr("Ilustração gerada por IA, não fotografia documental. A API de imagem pode gerar cobrança.","AI-generated illustration, not documentary photography. Image API charges may apply."))
