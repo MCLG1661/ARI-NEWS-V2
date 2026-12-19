@@ -111,12 +111,15 @@ if "briefing" in st.session_state:
                 st.image(st.session_state.editorial,caption=tr("Ilustração editorial gerada por IA","AI-generated editorial illustration"))
     st.download_button(tr("Exportar briefing JSON","Export JSON briefing"),json.dumps(data,ensure_ascii=False,indent=2),"briefing.json","application/json")
 with st.container(border=True):
-    st.markdown(localize('<div class="ari-feedback"><small>FEEDBACK &amp; SUPPORT</small><h3>Ajude-nos a evoluir o ARI NEWS</h3><p>Encontrou algum problema ou tem uma sugestão?</p></div>'),unsafe_allow_html=True)
-    with st.expander(tr("Enviar feedback","Send feedback")):
-        category=st.selectbox(tr("Categoria","Category"),[tr("Erro funcional","Functional error"),tr("Navegação","Navigation"),tr("Responsividade","Responsiveness"),tr("Sugestão","Suggestion")])
-        description=st.text_area(tr("Descrição","Description"),max_chars=1500)
-        consent=st.checkbox(tr("Autorizo o uso do relato para suporte e melhoria.","I authorize use of this report for support and improvement."))
-        if description.strip() and consent:
-            st.link_button(tr("Abrir e-mail para enviar","Open email to send"),"mailto:contato@primeperformancedigital.com.br?subject="+quote("[ARI NEWS] Feedback")+"&body="+quote(category+"\n"+description))
-        st.caption(tr("Não inclua credenciais. O envio é concluído no aplicativo de e-mail.","Do not include credentials. Sending is completed in your email app."))
+    st.subheader("Feedback")
+    st.write(tr("Encontrou um problema ou tem uma sugestão?", "Found a problem or have a suggestion?"))
+    with st.expander(tr("Enviar feedback", "Send feedback")):
+        category = st.selectbox(tr("Categoria", "Category"), [tr("Navegação", "Navigation"), tr("Sugestão", "Suggestion")], key="feedback_category")
+        description = st.text_area(tr("Descrição", "Description"), max_chars=1500, key="feedback_description").strip()
+        consent = st.checkbox(tr("Autorizo o uso do relato para suporte e melhoria do produto.", "I authorize the use of this feedback for support and product improvement."), key="feedback_consent")
+        st.caption(tr("Não inclua dados confidenciais. O envio será concluído no seu aplicativo de e-mail.", "Do not include confidential data. Finish sending in your email app."))
+        if consent and description:
+            url = "mailto:contato@primeperformancedigital.com.br?subject=" + quote("[ARI NEWS V2] Feedback")
+            st.link_button(tr("Abrir e-mail para enviar", "Open email to send"), url + "&body=" + quote(category + "\n" + description))
+
 st.caption("ARI NEWS V2 · Prime Performance Digital")

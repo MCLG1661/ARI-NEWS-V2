@@ -27,5 +27,33 @@ function load(raw){
 }
 el('load').onclick=async()=>{try{const f=el('file').files[0];if(f&&f.size>2000000)throw Error('Arquivo acima de 2 MB.');load(f?await f.text():el('payload').value);}catch(e){el('status').textContent='Não foi possível importar: '+e.message;}};
 el('search').addEventListener('input',render);
-el('feedback').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.currentTarget);const desc=str(d.get('description'));if(!desc)return;location.href='mailto:contato@primeperformancedigital.com.br?subject='+encodeURIComponent('[ARI NEWS V2] Feedback')+'&body='+encodeURIComponent('Categoria: '+d.get('category')+'\nDescrição: '+desc);});
+el('feedback').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.currentTarget);const desc=str(d.get('description'));if(!desc)return;location.href='mailto:contato@primeperformancedigital.com.br?subject='+encodeURIComponent('[ARI NEWS V2] Feedback')+'&body='+encodeURIComponent(d.get('category')+'\n'+desc);});
 render();
+
+// This standalone page has no global language selector.
+const feedbackSection = el('feedback').closest('section');
+const languageButton = document.createElement('button');
+languageButton.type = 'button';
+languageButton.textContent = 'English';
+feedbackSection.querySelector('h2').after(languageButton);
+const feedbackCopy = [
+  ['p', 'Found a problem or have a suggestion?'],
+  ['summary', 'Send feedback'],
+  ['label', 'Category'],
+  ['option:first-child', 'Navigation'],
+  ['option:last-child', 'Suggestion'],
+  ['label:nth-of-type(2)', 'Description'],
+  ['.feedback-consent', ' I authorize the use of this feedback for support and product improvement.'],
+  ['form p', 'Do not include confidential data. Finish sending in your email app.'],
+  ['button[type=submit]', 'Open email to send']
+].map(([selector, english]) => {
+  const element = feedbackSection.querySelector(selector);
+  const node = selector === '.feedback-consent' ? element.lastChild : element.firstChild;
+  return [node, node.nodeValue, english];
+});
+languageButton.addEventListener('click', () => {
+  const english = feedbackSection.lang !== 'en';
+  feedbackSection.lang = english ? 'en' : 'pt-BR';
+  languageButton.textContent = english ? 'Português' : 'English';
+  feedbackCopy.forEach(([node, pt, en]) => { node.nodeValue = english ? en : pt; });
+});
